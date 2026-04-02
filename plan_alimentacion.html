@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Plan alimentación — 14 días</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@500&display=swap');
+  :root {
+    --bg:#0f1117;--bg2:#1a1d27;--bg3:#22263a;
+    --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+    --text:#f0f2f8;--text2:#8b90a8;--text3:#555a72;
+    --teal:#2dd4a0;--teal-dim:rgba(45,212,160,0.12);--teal-border:rgba(45,212,160,0.3);
+    --amber:#f5a623;--amber-dim:rgba(245,166,35,0.1);--amber-border:rgba(245,166,35,0.3);
+    --blue:#60a5fa;--blue-dim:rgba(96,165,250,0.1);--blue-border:rgba(96,165,250,0.3);
+    --purple:#a78bfa;--purple-dim:rgba(167,139,250,0.1);--purple-border:rgba(167,139,250,0.3);
+    --green:#4ade80;--green-dim:rgba(74,222,128,0.1);--green-border:rgba(74,222,128,0.28);
+    --radius:14px;--radius-sm:9px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:40px;font-size:15px;line-height:1.5}
+  .header{padding:20px 16px 0;margin-bottom:6px}
+  .logo{font-family:'DM Mono',monospace;font-size:11px;color:var(--teal);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+  h1{font-size:22px;font-weight:600;color:var(--text);line-height:1.2}
+  .subtitle{font-size:13px;color:var(--text2);margin-top:4px}
+  .nav-wrap{overflow-x:auto;padding:14px 16px 4px;scrollbar-width:none}
+  .nav-wrap::-webkit-scrollbar{display:none}
+  .nav{display:flex;gap:7px;width:max-content}
+  .navbtn{padding:8px 16px;border-radius:50px;font-size:13px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;border:1px solid var(--border2);background:var(--bg2);color:var(--text2);white-space:nowrap;transition:all .18s}
+  .navbtn.on{background:var(--teal);color:#0a2a1f;border-color:var(--teal);font-weight:600}
+  .page{display:none;padding:12px 16px 0}.page.on{display:block}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px}
+  .stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px}
+  .stat-v{font-size:19px;font-weight:600;color:var(--teal);font-family:'DM Mono',monospace}
+  .stat-l{font-size:11px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:.04em}
+  .day{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+  .day-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border);gap:8px}
+  .day-name{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap}
+  .tags{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+  .tag{font-size:10px;padding:3px 8px;border-radius:50px;font-weight:600;letter-spacing:.02em}
+  .tag-p{background:var(--teal-dim);color:var(--teal);border:1px solid var(--teal-border)}
+  .tag-k{background:var(--bg3);color:var(--text2);border:1px solid var(--border2)}
+  .tag-fish{background:var(--blue-dim);color:var(--blue);border:1px solid var(--blue-border)}
+  .tag-len{background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber-border)}
+  .meals{display:grid;grid-template-columns:repeat(2,1fr)}
+  .meal{padding:11px 13px;border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+  .meal:nth-child(2n){border-right:none}
+  .meal:nth-child(3),.meal:nth-child(4){border-bottom:none}
+  .meal-dot{width:6px;height:6px;border-radius:50%;margin-bottom:6px}
+  .dot-des{background:var(--amber)}.dot-alm{background:var(--teal)}.dot-cen{background:var(--blue)}.dot-ext{background:var(--purple)}
+  .meal-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;font-weight:600}
+  .meal-text{font-size:12px;color:var(--text);line-height:1.55}
+  .section-title{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin:20px 0 10px}
+  .callout{border-radius:var(--radius-sm);padding:13px 15px;margin-bottom:10px;border:1px solid}
+  .c-warn{background:var(--amber-dim);border-color:var(--amber-border);color:var(--amber)}
+  .c-info{background:var(--blue-dim);border-color:var(--blue-border);color:var(--blue)}
+  .c-ok{background:var(--teal-dim);border-color:var(--teal-border);color:var(--teal)}
+  .callout-title{font-size:13px;font-weight:600;margin-bottom:5px}
+  .callout-body{font-size:12px;line-height:1.6;opacity:.85}
+  .phase{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:10px}
+  .phase-head{padding:11px 14px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px}
+  .phase-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:'DM Mono',monospace;flex-shrink:0}
+  .phase-body{padding:0 14px 12px}
+  .step{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+  .step:last-child{border-bottom:none}
+  .step-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:7px}
+  .step-text{font-size:13px;color:var(--text);line-height:1.55}
+  .step-sub{font-size:11px;color:var(--text2);margin-top:2px}
+  .ph1 .phase-head{background:var(--amber-dim);color:var(--amber)}.ph1 .phase-num{background:var(--amber);color:#1a0f00}.ph1 .step-dot{background:var(--amber)}
+  .ph2 .phase-head{background:var(--teal-dim);color:var(--teal)}.ph2 .phase-num{background:var(--teal);color:#001a10}.ph2 .step-dot{background:var(--teal)}
+  .ph3 .phase-head{background:var(--blue-dim);color:var(--blue)}.ph3 .phase-num{background:var(--blue);color:#001230}.ph3 .step-dot{background:var(--blue)}
+  .ph4 .phase-head{background:var(--purple-dim);color:var(--purple)}.ph4 .phase-num{background:var(--purple);color:#1a0030}.ph4 .step-dot{background:var(--purple)}
+  .ph5 .phase-head{background:var(--green-dim);color:var(--green)}.ph5 .phase-num{background:var(--green);color:#002010}.ph5 .step-dot{background:var(--green)}
+  .freeze-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .fcard{border-radius:var(--radius-sm);padding:12px 13px;border:1px solid}
+  .fc-fridge{background:var(--blue-dim);border-color:var(--blue-border);color:var(--blue)}
+  .fc-freeze{background:var(--purple-dim);border-color:var(--purple-border);color:var(--purple)}
+  .fcard-title{font-size:11px;font-weight:700;margin-bottom:7px;letter-spacing:.02em}
+  .fcard-item{font-size:11px;margin:.3rem 0;line-height:1.45;opacity:.85}
+  .budget-rows{display:flex;flex-direction:column;gap:6px}
+  .brow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius-sm);background:var(--bg2);border:1px solid var(--border)}
+  .brow-name{font-size:12px;flex:1;color:var(--text2)}
+  .brow-bar-wrap{flex:1.5;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}
+  .brow-bar{height:100%;border-radius:2px;background:var(--teal)}
+  .brow-val{font-size:12px;font-weight:600;color:var(--text);min-width:58px;text-align:right;font-family:'DM Mono',monospace}
+  .btotal{display:flex;justify-content:space-between;padding:13px 15px;border-radius:var(--radius-sm);background:var(--teal-dim);border:1px solid var(--teal-border);margin-top:12px;font-weight:600;color:var(--teal);font-size:14px}
+  .btotal span:last-child{font-family:'DM Mono',monospace}
+  .shop-list{display:flex;flex-direction:column;gap:6px;margin-bottom:4px}
+  .sitem{display:flex;align-items:center;gap:12px;padding:11px 13px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all .15s}
+  .sitem.done{opacity:.45}
+  .sitem.done .sitem-name{text-decoration:line-through}
+  .scheck{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;transition:all .15s}
+  .sitem.done .scheck{background:var(--teal);border-color:var(--teal);color:#001a10}
+  .sitem-info{flex:1}
+  .sitem-name{font-size:13px;color:var(--text)}
+  .sitem-qty{font-size:11px;color:var(--text2);margin-top:2px;font-family:'DM Mono',monospace}
+  .sitem-note{font-size:11px;color:var(--text3);margin-top:2px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Plan nutricional</div>
+  <h1>14 días de alimentación</h1>
+  <p class="subtitle">107 kg · déficit calórico · ≥184g proteína/día</p>
+</div>
+
+<div class="nav-wrap">
+  <div class="nav">
+    <button class="navbtn on" onclick="nav('lista',this)">Lista de compras</button>
+    <button class="navbtn" onclick="nav('prep',this)">Meal prep</button>
+    <button class="navbtn" onclick="nav('s1',this)">Semana 1</button>
+    <button class="navbtn" onclick="nav('s2',this)">Semana 2</button>
+    <button class="navbtn" onclick="nav('pollo',this)">Guía del pollo</button>
+    <button class="navbtn" onclick="nav('presup',this)">Presupuesto</button>
+  </div>
+</div>
+
+<!-- LISTA DE COMPRAS -->
+<div id="lista" class="page on">
+  <div class="callout c-info">
+    <div class="callout-title">Lista para 2 semanas — pechuga sin hueso</div>
+    <div class="callout-body">Basada en pechuga sin hueso ni piel. Factor: 1 kg crudo → ~730g cocido. Toca cada ítem para marcarlo al comprarlo.</div>
+  </div>
+  <div class="section-title">Proteínas</div>
+  <div id="cat-prot" class="shop-list"></div>
+  <div class="section-title">Carbohidratos y cereales</div>
+  <div id="cat-carb" class="shop-list"></div>
+  <div class="section-title">Lácteos y huevos</div>
+  <div id="cat-lacteo" class="shop-list"></div>
+  <div class="section-title">Frutas y verduras</div>
+  <div id="cat-fruta" class="shop-list"></div>
+  <div class="section-title">Otros</div>
+  <div id="cat-otros" class="shop-list"></div>
+  <div class="btotal" style="margin-top:16px">
+    <span>Ítems marcados</span>
+    <span id="check-count">0 / 0</span>
+  </div>
+  <button onclick="resetList()" style="margin-top:10px;width:100%;padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--bg2);color:var(--text2);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;">Desmarcar todo</button>
+</div>
+
+<!-- MEAL PREP -->
+<div id="prep" class="page">
+  <div class="callout c-info">
+    <div class="callout-title">Estrategia de prep semanal</div>
+    <div class="callout-body">El pollo se hace todo el domingo (~40 min). El arroz y las lentejas se hacen cada 3 días sobre la marcha — son rápidos y así siempre están frescos.</div>
+  </div>
+
+  <div class="phase ph1">
+    <div class="phase-head"><div class="phase-num">1</div>Pollo — todo el domingo (40 min)</div>
+    <div class="phase-body">
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Pon a hervir una olla grande. Agrega ~3.8 kg de pechuga entera sin hueso.</div><div class="step-sub">20–25 min desde que hierve. Si no caben, dos tandas.</div></div></div>
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Saca, deja enfriar 10 min, desmenuza o corta en trozos.</div><div class="step-sub">Más fácil desmenuzar caliente.</div></div></div>
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Pesa el pollo YA COCIDO y arma los tuppers directamente.</div><div class="step-sub">Tamaños: 250g (almuerzos normales) · 200g (cenas normales) · 180g (días de lentejas) · 100g (cenas de pescado)</div></div></div>
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Mete al refrigerador los tuppers de Lu–Ju. Los de Vi–Do al congelador de inmediato.</div><div class="step-sub">El pollo cocido aguanta 4 días en refrigerador máximo.</div></div></div>
+    </div>
+  </div>
+
+  <div class="phase ph2">
+    <div class="phase-head"><div class="phase-num">2</div>Arroz — cada 3 días (20 min)</div>
+    <div class="phase-body">
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Cocina cada 3 días, no todo de una. Ejemplo: domingo, miércoles, sábado.</div><div class="step-sub">Así siempre está fresco y no ocupa espacio en el congelador.</div></div></div>
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Cada vez que cocines: prepara ~600g de arroz crudo → rinde ~1.7 kg cocido → 3 días de porciones.</div></div></div>
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Pesa el arroz YA COCIDO al separar porciones: 280g cocido (almuerzos normales) o 220g cocido (cenas y días de lentejas).</div><div class="step-sub">100g crudo rinde ~280g cocido · 80g crudo rinde ~220g cocido</div></div></div>
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Guarda en el refrigerador — dura 5 días perfectamente.</div></div></div>
+    </div>
+  </div>
+
+  <div class="phase ph3">
+    <div class="phase-head"><div class="phase-num">3</div>Lentejas — cada 3 días (20 min)</div>
+    <div class="phase-body">
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Cocina el día anterior a cada día de lentejas, o agrúpalas de a 3: domingo para Ma, Ju, Do.</div></div></div>
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Cantidad: 300g crudas → ~650g cocidas → divide en 3 porciones de ~215g cocido c/u.</div><div class="step-sub">Pesa cocidas directamente.</div></div></div>
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Duran 5–6 días en refrigerador. Al comer, mezcla directo con el tupper de pollo 180g.</div></div></div>
+    </div>
+  </div>
+
+  <div class="phase ph4">
+    <div class="phase-head"><div class="phase-num">4</div>Verduras — 1 tupper toda la semana (15 min)</div>
+    <div class="phase-body">
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Pica toda la cebolla, zanahoria, pimentón y repollo de la semana el domingo.</div></div></div>
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Saltea 5–7 min a fuego alto. Un tupper grande — sirves a ojo en cada plato. Dura 6–7 días.</div></div></div>
+    </div>
+  </div>
+
+  <div class="phase ph5">
+    <div class="phase-head"><div class="phase-num">5</div>Porciones que deberías tener al terminar el domingo</div>
+    <div class="phase-body">
+      <div class="step"><div class="step-dot"></div><div>
+        <div class="step-text">Pollo cocido — 14 tuppers por semana</div>
+        <div class="step-sub">4 × 250g (almuerzos Lu, Vi, Sá, Do) · 6 × 200g (cenas sin pescado) · 3 × 180g (almuerzos lentejas Ma, Ju, Do) · 3 × 100g (cenas pescado Mi, Sá, y 1 extra) — total ~2.8 kg cocido</div>
+      </div></div>
+      <div class="step"><div class="step-dot"></div><div>
+        <div class="step-text">Arroz — NO se hace todo el domingo</div>
+        <div class="step-sub">Se hace cada 3 días. Cada tanda: 3 porciones de 280g cocido (almuerzos) + 3–4 de 220g cocido (cenas)</div>
+      </div></div>
+      <div class="step"><div class="step-dot"></div><div>
+        <div class="step-text">Lentejas — 3 porciones de ~215g cocido c/u</div>
+        <div class="step-sub">Una por Ma, Ju, Do — se mezclan con el tupper de pollo 180g</div>
+      </div></div>
+      <div class="step"><div class="step-dot"></div><div>
+        <div class="step-text">Verduras — 1 tupper grande</div>
+        <div class="step-sub">Sin medir por porción — sirves a ojo cada vez</div>
+      </div></div>
+      <div class="step"><div class="step-dot"></div><div>
+        <div class="step-text">Huevos — no se preparan</div>
+        <div class="step-sub">Se hierven o fríen frescos cada mañana (2–3 min). No vale prepararlos con anticipación.</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="callout c-ok">
+    <div class="callout-title">Tip: junta pollo + arroz en el mismo tupper desde el inicio</div>
+    <div class="callout-body">Cuando hagas el arroz, agrega la porción directamente al tupper de pollo correspondiente. Al comer, abres uno solo y está todo listo. Los tuppers de días de lentejas llevan solo el pollo 180g — agregas las lentejas al momento.</div>
+  </div>
+
+  <div class="phase ph2">
+    <div class="phase-head"><div class="phase-num">6</div>Qué va al congelador vs refrigerador</div>
+    <div class="phase-body" style="padding-top:10px">
+      <div class="freeze-grid">
+        <div class="fcard fc-fridge">
+          <div class="fcard-title">Refrigerador — días 1 a 4</div>
+          <div class="fcard-item">Pollo Lu, Ma, Mi, Ju</div>
+          <div class="fcard-item">Arroz (se hace cada 3 días)</div>
+          <div class="fcard-item">Lentejas (las 3 porciones)</div>
+          <div class="fcard-item">Verduras (todo el tupper)</div>
+        </div>
+        <div class="fcard fc-freeze">
+          <div class="fcard-title">Congelador — días 5 a 7</div>
+          <div class="fcard-item">Pollo Vi, Sá, Do</div>
+          <div class="fcard-item">Arroz NO se congela</div>
+          <div class="fcard-item">Huevos: no congelar</div>
+          <div class="fcard-item">Pescado: viene en lata</div>
+        </div>
+      </div>
+      <div class="callout c-ok" style="margin-bottom:0">
+        <div class="callout-title">Descongelación la noche anterior</div>
+        <div class="callout-body">Mueve el tupper del congelador al refrigerador cada noche. Si olvidaste: 3–5 min en microondas.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SEMANA 1 -->
+<div id="s1" class="page">
+  <div class="stats">
+    <div class="stat"><div class="stat-v">≥184g</div><div class="stat-l">Proteína diaria</div></div>
+    <div class="stat"><div class="stat-v">~2.170</div><div class="stat-l">Kcal promedio</div></div>
+    <div class="stat"><div class="stat-v">7/7</div><div class="stat-l">Días cubiertos</div></div>
+    <div class="stat"><div class="stat-v">1 vez</div><div class="stat-l">Prep pollo/sem</div></div>
+  </div>
+
+  <div class="day">
+    <div class="day-head"><span class="day-name">Lunes</span><div class="tags"><span class="tag tag-p">185g prot</span><span class="tag tag-k">~2.170 kcal</span></div></div>
+    <div class="meals">
+      <div class="meal"><div class="meal-dot dot-des"></div><div class="meal-label">Desayuno</div><div class="meal-text">Avena 80g + leche 200ml + whey 1sc + plátano + 2 huevos</div></div>
+      <div class="meal"><div class="meal-dot dot-alm"></div><div class="meal-label">Almuerzo</div><div class="meal-text">Pollo 250g cocido + arroz 280g cocido + verduras</div></div>
+      <div class="meal"><div class="meal-dot dot-cen"></div><div class="meal-label">Cena</div><div class="meal-text">Pollo 200g cocido + arroz 220g cocido + verduras</div></div>
+      <div class="meal"><div class="meal-dot dot-ext"></div><div class="meal-label">Extra</div><div class="meal-text">Whey 1sc + creatina 5g</div></div>
+    </div>
+  </div>
+
+  <div class="day">
+    <div class="day-head"><span class="day-name">Martes</span><div class="tags"><span class="tag tag-p">184g prot</span><span class="tag tag-len">Lentejas</span></div></div>
+    <div class="meals">
+      <div class="meal"><div class="meal-dot dot-des"></div><div class="meal-label">Desayuno</div><div class="meal-text">Avena 80g + leche 200ml + whey 1sc + plátano + 3 huevos</div></div>
+      <div class="meal"><div class="meal-dot dot-alm"></div><div class="meal-label">Almuerzo</div><div class="meal-text">Lentejas 215g cocidas + pollo 180g cocido + arroz 220g cocido + verduras</div></div>
+      <div class="meal"><div class="meal-dot dot-cen"></div><div class="meal-label">Cena</div><div class="meal-text">Pollo 200g cocido + arroz 220g cocido + verduras</div></div>
+      <div class="meal"><div class="meal-dot dot-ext"></div><div class="meal-label">Extra</div><div class="meal-text">Whey 1sc + creatina 5g</div></div>
+    </div>
+  </div>
+
+  <div class="day">
+    <div class="day-head"><span class="day-name">Miércoles</span><div class="tags"><span class="tag tag-p">186g prot</span><span class="tag tag-fish">Atún</span></div></div>
+    <div class="meals">
+      <div class="meal"><div class="meal-dot dot-des"></div><div class="meal-label">Desayuno</div><div class="meal-text">Avena 80g + leche 200ml + whey 1sc + plátano + 2 huevos</div></div>
+      <div class="meal"><div class="meal-dot dot-alm"></div><div class="meal-label">Almuerzo</div><div class="meal-text">Pollo 250g cocido + arroz 280g cocido + verduras</div></div>
+      <div class="meal"><div class="meal-dot dot-cen"></div><div class="meal-label">Cena</div><div class="meal-text">Atún 1 lata (170g escurrido) + pollo 100g cocido + arroz 220g cocido</div></div>
+      <div class="meal"><div class="meal-dot dot-ext"></div><div class="meal-label">Extra</div><div class="meal-text">Whey 1sc + creatina 5g</div></div>
+    </div>
+  </div>
+
+  <div class="day">
+    <div class="day-head"><span class="day-name">Jueves</span><div class="tags"><span class="tag tag-p">184g prot</span><span class="tag tag-len">Lentejas</span></div></div>
+    <div class="meals">
+      <div class="meal"><div class="meal-dot dot-des"></div><div class="meal-label">Desayuno</div><div class="meal-text">Avena 80g + leche 200ml + whey 1sc + plátano + 3 huevos</div></div>
+      <div class="meal"><div class="meal-dot dot-alm"></div><div class="meal-label">Almuerzo</div><div class="meal-text">Lentejas 215g cocidas + pollo 180g cocido + arroz 220g cocido + verduras</div></div>
+      <div class="meal"><div class="meal-dot dot-cen"></div><div class="meal-label">Cena</div><div class="meal-text">Pollo 200g cocido + arroz 220g cocido + verduras</div></div>
+      <div class="meal"><div class="meal-dot dot-ext"></div><div class="meal-label">Extra</div><div class="meal-text">Whey 1sc + creatina 5g</div></div>
+    </div>
+  </div>
+
+  <div class="day">
+    <div class="day-head"><span class="day-name">Viernes</span><div class="tags"><span class="tag tag-p">185g prot</span><span class="tag tag-k">~2.170 kcal</span></div></div>
+    <div class="meals">
+      <div class="meal"><div class="meal-dot dot-des"></div><div class="meal-label">Desayuno</div><div class="meal-text">Avena 80g + leche 200ml + whey 1sc + plátano + 2 huevos</div></div>
+      <div class="meal"><div class="meal-dot dot-alm"></div><div class="meal-label">Almuerzo</div><div class="meal-text">Pollo 250g cocido + arroz 280g cocido + verduras</div></div>
+      <div class="meal"><div class="meal-dot dot-cen"></div><div class="meal-label">Cena</div><div class="meal-text">Pollo 200g cocido + arroz 220g cocido + verduras</div></div>
+      <div class="meal"><div class="meal-dot dot-ext"></div><div class="meal-label">Extra</div><div class="meal-text">Whey 1sc + creatina 5g</div></div>
+    </div>
+  </div>
+
+  <div class="day">
+    <div class="day-head"><span class="day-name">Sábado</span><div class="tags"><span class="tag tag-p">187g prot</span><span class="tag tag-fish">Jurel</span></div></div>
+    <div class="meals">
+      <div class="meal"><div class="meal-dot dot-des"></div><div class="meal-label">Desayuno</div><div class="meal-text">Avena 80g + leche 200ml + whey 1sc + plátano + 2 huevos</div></div>
+      <div class="meal"><div class="meal-dot dot-alm"></div><div class="meal-label">Almuerzo</div><div class="meal-text">Pollo 250g cocido + arroz 280g cocido + verduras</div></div>
+      <div class="meal"><div class="meal-dot dot-cen"></div><div class="meal-label">Cena</div><div class="meal-text">Jurel 1 lata (170g escurrido) + pollo 100g cocido + arroz 220g cocido</div></div>
+      <div class="meal"><div class="meal-dot dot-ext"></div><div class="meal-label">Extra</div><div class="meal-text">Whey 1sc + creatina 5g</div></div>
+    </div>
+  </div>
+
+  <div class="day">
+    <div class="day-head"><span class="day-name">Domingo</span><div class="tags"><span class="tag tag-p">184g prot</span><span class="tag tag-len">Lentejas</span></div></div>
+    <div class="meals">
+      <div class="meal"><div class="meal-dot dot-des"></div><div class="meal-label">Desayuno</div><div class="meal-text">Avena 80g + leche 200ml + whey 1sc + plátano + 3 huevos</div></div>
+      <div class="meal"><div class="meal-dot dot-alm"></div><div class="meal-label">Almuerzo</div><div class="meal-text">Lentejas 215g cocidas + pollo 180g cocido + arroz 220g cocido + verduras</div></div>
+      <div class="meal"><div class="meal-dot dot-cen"></div><div class="meal-label">Cena</div><div class="meal-text">Pollo 200g cocido + arroz 220g cocido + verduras</div></div>
+      <div class="meal"><div class="meal-dot dot-ext"></div><div class="meal-label">Extra</div><div class="meal-text">Whey 1sc + creatina 5g</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SEMANA 2 -->
+<div id="s2" class="page">
+  <div class="stats">
+    <div class="stat"><div class="stat-v">≥184g</div><div class="stat-l">Proteína diaria</div></div>
+    <div class="stat"><div class="stat-v">~2.170</div><div class="stat-l">Kcal promedio</div></div>
+    <div class="stat"><div class="stat-v">5/5</div><div class="stat-l">Días cubiertos</div></div>
+    <div class="stat"><div class="stat-v">1 vez</div><div class="stat-l">Prep pollo/sem</div></div>
+  </div>
+
+  <div class="day">
+    <div class="day-head"><span class="day-name">Lunes S2</span><div class="tags"><span class="tag tag-p">185g prot</span><span class="tag tag-k">~2.170 kcal</span></div></div>
+    <div class="meals">
+      <div class="meal"><div class="meal-dot dot-des"></div><div class="meal-label">Desayuno</div><div class="meal-text">Avena 80g + leche 200ml + whey 1sc + plátano + 2 huevos</div></div>
+      <div class="meal"><div class="meal-dot dot-alm"></div><div class="meal-label">Almuerzo</div><div class="meal-text">Pollo 250g cocido + arroz 280g cocido + verduras</div></div>
+      <div class="meal"><div class="meal-dot dot-cen"></div><div class="meal-label">Cena</div><div class="meal-text">Pollo 200g cocido + arroz 220g cocido + verduras</div></div>
+      <div class="meal"><div class="meal-dot dot-ext"></div><div class="meal-label">Extra</div><div class="meal-text">Whey 1sc + creatina 5g</div></div>
+    </div>
+  </div>
+
+  <div class="day">
+    <div class="day-head"><span class="day-name">Martes S2</span><div class="tags"><span class="tag tag-p">184g prot</span><span class="tag tag-len">Lentejas</span></div></div>
+    <div class="meals">
+      <div class="meal"><div class="meal-dot dot-des"></div><div class="meal-label">Desayuno</div><div class="meal-text">Avena 80g + leche 200ml + whey 1sc + plátano + 3 huevos</div></div>
+      <div class="meal"><div class="meal-dot dot-alm"></div><div class="meal-label">Almuerzo</div><div class="meal-text">Lentejas 215g cocidas + pollo 180g cocido + arroz 220g cocido + verduras</div></div>
+      <div class="meal"><div class="meal-dot dot-cen"></div><div class="meal-label">Cena</div><div class="meal-text">Pollo 200g cocido + arroz 220g cocido + verduras</div></div>
+      <div class="meal"><div class="meal-dot dot-ext"></div><div class="meal-label">Extra</div><div class="meal-text">Whey 1sc + creatina 5g</div></div>
+    </div>
+  </div>
+
+  <div class="day">
+    <div class="day-head"><span class="day-name">Miércoles S2</span><div class="tags"><span class="tag tag-p">186g prot</span><span class="tag tag-fish">Atún</span></div></div>
+    <div class="meals">
+      <div class="meal"><div class="meal-dot dot-des"></div><div class="meal-label">Desayuno</div><div class="meal-text">Avena 80g + leche 200ml + whey 1sc + plátano + 2 huevos</div></div>
+      <div class="meal"><div class="meal-dot dot-alm"></div><div class="meal-label">Almuerzo</div><div class="meal-text">Pollo 250g cocido + arroz 280g cocido + verduras</div></div>
+      <div class="meal"><div class="meal-dot dot-cen"></div><div class="meal-label">Cena</div><div class="meal-text">Atún 1 lata (170g escurrido) + pollo 100g cocido + arroz 220g cocido</div></div>
+      <div class="meal"><div class="meal-dot dot-ext"></div><div class="meal-label">Extra</div><div class="meal-text">Whey 1sc + creatina 5g</div></div>
+    </div>
+  </div>
+
+  <div class="day">
+    <div class="day-head"><span class="day-name">Jueves S2</span><div class="tags"><span class="tag tag-p">184g prot</span><span class="tag tag-len">Lentejas</span></div></div>
+    <div class="meals">
+      <div class="meal"><div class="meal-dot dot-des"></div><div class="meal-label">Desayuno</div><div class="meal-text">Avena 80g + leche 200ml + whey 1sc + plátano + 3 huevos</div></div>
+      <div class="meal"><div class="meal-dot dot-alm"></div><div class="meal-label">Almuerzo</div><div class="meal-text">Lentejas 215g cocidas + pollo 180g cocido + arroz 220g cocido + verduras</div></div>
+      <div class="meal"><div class="meal-dot dot-cen"></div><div class="meal-label">Cena</div><div class="meal-text">Pollo 200g cocido + arroz 220g cocido + verduras</div></div>
+      <div class="meal"><div class="meal-dot dot-ext"></div><div class="meal-label">Extra</div><div class="meal-text">Whey 1sc + creatina 5g</div></div>
+    </div>
+  </div>
+
+  <div class="day">
+    <div class="day-head"><span class="day-name">Viernes S2</span><div class="tags"><span class="tag tag-p">185g prot</span><span class="tag tag-k">~2.170 kcal</span></div></div>
+    <div class="meals">
+      <div class="meal"><div class="meal-dot dot-des"></div><div class="meal-label">Desayuno</div><div class="meal-text">Avena 80g + leche 200ml + whey 1sc + plátano + 2 huevos</div></div>
+      <div class="meal"><div class="meal-dot dot-alm"></div><div class="meal-label">Almuerzo</div><div class="meal-text">Pollo 250g cocido + arroz 280g cocido + verduras</div></div>
+      <div class="meal"><div class="meal-dot dot-cen"></div><div class="meal-label">Cena</div><div class="meal-text">Pollo 200g cocido + arroz 220g cocido + verduras</div></div>
+      <div class="meal"><div class="meal-dot dot-ext"></div><div class="meal-label">Extra</div><div class="meal-text">Whey 1sc + creatina 5g</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- GUÍA DEL POLLO -->
+<div id="pollo" class="page">
+  <div class="callout c-warn">
+    <div class="callout-title">Todo en gramos cocidos — siempre</div>
+    <div class="callout-body">El plan usa gramos cocidos para pollo, arroz y lentejas. Pesas cuando el alimento ya está listo. El pollo pierde ~27% al hervir, el arroz absorbe agua y triplica su peso.</div>
+  </div>
+
+  <div class="section-title">Pechuga — cuánto comprar</div>
+  <div class="phase ph2">
+    <div class="phase-head"><div class="phase-num">A</div>Pechuga sin hueso, sin piel (tu elección)</div>
+    <div class="phase-body">
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Pérdida al hervir: ~27%. Para 2.8 kg cocidos → compra ~3.8 kg crudo por semana.</div><div class="step-sub">1 kg crudo → ~730g cocido · fácil de calcular, sin pérdida por hueso</div></div></div>
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Ventaja: porcionar es directo. Coces, enfrías, pesas cocido, al tupper.</div></div></div>
+    </div>
+  </div>
+
+  <div class="section-title">Equivalencias cocido ↔ crudo (referencia)</div>
+  <div class="phase ph3">
+    <div class="phase-head"><div class="phase-num">B</div>Tabla de conversión útil</div>
+    <div class="phase-body">
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Pollo: 250g cocido = ~340g crudo · 200g cocido = ~274g crudo · 180g cocido = ~247g crudo</div></div></div>
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Arroz: 280g cocido = ~100g crudo · 220g cocido = ~80g crudo</div><div class="step-sub">El arroz absorbe ~2.8× su peso en agua al cocinarse</div></div></div>
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Lentejas: 215g cocidas = ~100g crudas</div><div class="step-sub">Las lentejas absorben ~2.15× su peso</div></div></div>
+    </div>
+  </div>
+
+  <div class="section-title">Vida útil de cada alimento</div>
+  <div class="phase ph5">
+    <div class="phase-head"><div class="phase-num">C</div>Cuánto dura cada cosa</div>
+    <div class="phase-body">
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Pollo cocido en refrigerador: 3–4 días máx.</div></div></div>
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Pollo cocido en congelador: hasta 3 meses.</div></div></div>
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Arroz cocido en refrigerador: 5 días. Por eso se hace cada 3 días sin problema.</div></div></div>
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Lentejas cocidas en refrigerador: 5–6 días. Sin necesidad de congelar.</div></div></div>
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Verduras salteadas en refrigerador: 5–7 días.</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PRESUPUESTO -->
+<div id="presup" class="page">
+  <div class="stats">
+    <div class="stat"><div class="stat-v">~$62.000</div><div class="stat-l">Total estimado</div></div>
+    <div class="stat"><div class="stat-v">$4.400</div><div class="stat-l">Por día</div></div>
+    <div class="stat"><div class="stat-v">$60.000</div><div class="stat-l">Presupuesto</div></div>
+    <div class="stat"><div class="stat-v">~-$2.000</div><div class="stat-l">Diferencia</div></div>
+  </div>
+
+  <div class="callout c-warn">
+    <div class="callout-title">Con pechuga el costo sube ~$3.000 vs trutro</div>
+    <div class="callout-body">La pechuga cuesta ~$3.800–4.200/kg vs ~$2.200–2.500/kg del trutro. Pero es más simple de preparar. Si el presupuesto aprieta, el trutro es la palanca más grande de ahorro.</div>
+  </div>
+
+  <div class="section-title">Desglose por ítem — cada 2 semanas</div>
+  <div class="budget-rows">
+    <div class="brow"><span class="brow-name">Pechuga (~7.6 kg crudo)</span><div class="brow-bar-wrap"><div class="brow-bar" style="width:50%"></div></div><span class="brow-val">$30.000</span></div>
+    <div class="brow"><span class="brow-name">Huevos (3 docenas)</span><div class="brow-bar-wrap"><div class="brow-bar" style="width:12%"></div></div><span class="brow-val">$7.500</span></div>
+    <div class="brow"><span class="brow-name">Atún/Jurel (6 latas)</span><div class="brow-bar-wrap"><div class="brow-bar" style="width:10%"></div></div><span class="brow-val">$6.000</span></div>
+    <div class="brow"><span class="brow-name">Verduras mix</span><div class="brow-bar-wrap"><div class="brow-bar" style="width:6%"></div></div><span class="brow-val">$4.000</span></div>
+    <div class="brow"><span class="brow-name">Arroz (2.5 kg)</span><div class="brow-bar-wrap"><div class="brow-bar" style="width:6%"></div></div><span class="brow-val">$4.000</span></div>
+    <div class="brow"><span class="brow-name">Plátanos (14 und)</span><div class="brow-bar-wrap"><div class="brow-bar" style="width:6%"></div></div><span class="brow-val">$3.500</span></div>
+    <div class="brow"><span class="brow-name">Leche (4 litros)</span><div class="brow-bar-wrap"><div class="brow-bar" style="width:5%"></div></div><span class="brow-val">$3.000</span></div>
+    <div class="brow"><span class="brow-name">Avena (1 kg)</span><div class="brow-bar-wrap"><div class="brow-bar" style="width:4%"></div></div><span class="brow-val">$2.500</span></div>
+    <div class="brow"><span class="brow-name">Lentejas (600g)</span><div class="brow-bar-wrap"><div class="brow-bar" style="width:2%"></div></div><span class="brow-val">$1.500</span></div>
+    <div class="brow"><span class="brow-name">Aceite / condimentos</span><div class="brow-bar-wrap"><div class="brow-bar" style="width:2%"></div></div><span class="brow-val">$1.000</span></div>
+  </div>
+  <div class="btotal"><span>Total estimado</span><span>$63.000</span></div>
+
+  <div class="section-title">Cómo bajar a $60.000 o menos</div>
+  <div class="phase ph2">
+    <div class="phase-head"><div class="phase-num">$</div>Palancas de ahorro</div>
+    <div class="phase-body">
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Cambiar pechuga por trutro: ahorro de ~$8.000–10.000 por quincena de un solo movimiento.</div></div></div>
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Huevos en caja de 30: ~30–40% más barato por unidad que en caja de 12.</div></div></div>
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Jurel siempre sobre atún cuando hay stock — misma proteína, menor precio.</div></div></div>
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Arroz y avena en formato 5 kg: bajan el precio por kilo.</div></div></div>
+      <div class="step"><div class="step-dot"></div><div><div class="step-text">Leche marca propia (Líder, Unimarc): ~$700–800/litro, sin diferencia nutricional.</div></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const items = [
+  {cat:'cat-prot',name:'Pechuga de pollo sin hueso',qty:'~7.6 kg crudo (2 semanas)',note:'~3.8 kg por semana · 1 kg crudo → ~730g cocido · buscar en bandeja o al corte'},
+  {cat:'cat-prot',name:'Atún en lata al agua',qty:'4 latas grandes (170g escurrido c/u)',note:'2 para semana 1 (Mi) · 2 para semana 2 (Mi)'},
+  {cat:'cat-prot',name:'Jurel en lata',qty:'2 latas (170g escurrido c/u)',note:'Solo semana 1 (Sá) · reemplazar con atún si no hay'},
+  {cat:'cat-prot',name:'Lentejas secas',qty:'600g (2 semanas)',note:'300g por semana · rinde ~650g cocidas = 3 porciones de 215g'},
+  {cat:'cat-carb',name:'Arroz grano largo',qty:'2.5 kg',note:'Se cocina cada 3 días: ~600g crudo por tanda · comprar bolsa 5 kg para ahorrar'},
+  {cat:'cat-carb',name:'Avena en hojuelas',qty:'1 kg',note:'80g por día = 560g por semana · bolsa 1 kg o más'},
+  {cat:'cat-lacteo',name:'Huevos',qty:'3 docenas (36 huevos)',note:'~18 por semana · caja de 30 es más barata por unidad'},
+  {cat:'cat-lacteo',name:'Leche entera',qty:'4 litros',note:'200ml por día · marca propia Líder/Unimarc más barata (~$700/L)'},
+  {cat:'cat-fruta',name:'Plátanos',qty:'14 unidades (2 manos)',note:'1 por día en el desayuno · que estén en punto o levemente verdes'},
+  {cat:'cat-fruta',name:'Cebolla',qty:'6–8 unidades medianas',note:'Para el tupper de verduras semanal'},
+  {cat:'cat-fruta',name:'Zanahoria',qty:'8–10 unidades',note:'Para el tupper de verduras'},
+  {cat:'cat-fruta',name:'Pimentón rojo o verde',qty:'4–6 unidades',note:'Para el tupper de verduras'},
+  {cat:'cat-fruta',name:'Repollo',qty:'1 repollo mediano',note:'Rinde bastante para toda la semana'},
+  {cat:'cat-otros',name:'Aceite maravilla o canola',qty:'1 botella 500–750ml',note:'Para saltear las verduras · el más barato sirve'},
+  {cat:'cat-otros',name:'Sal, pimienta, condimentos',qty:'Al gusto',note:'Orégano y ajo en polvo quedan bien para el pollo hervido'},
+];
+
+function renderList(){
+  const cats=['cat-prot','cat-carb','cat-lacteo','cat-fruta','cat-otros'];
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem('lista-compras')||'{}')}catch(e){}
+  cats.forEach(cat=>{
+    const el=document.getElementById(cat);
+    if(!el)return;
+    el.innerHTML='';
+    items.filter(i=>i.cat===cat).forEach((item,idx)=>{
+      const key=cat+idx;
+      const done=saved[key]||false;
+      const div=document.createElement('div');
+      div.className='sitem'+(done?' done':'');
+      div.innerHTML=`<div class="scheck">${done?'✓':''}</div><div class="sitem-info"><div class="sitem-name">${item.name}</div><div class="sitem-qty">${item.qty}</div>${item.note?`<div class="sitem-note">${item.note}</div>`:''}</div>`;
+      div.onclick=()=>toggle(key);
+      el.appendChild(div);
+    });
+  });
+  updateCount();
+}
+
+function toggle(key){
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem('lista-compras')||'{}')}catch(e){}
+  saved[key]=!saved[key];
+  try{localStorage.setItem('lista-compras',JSON.stringify(saved))}catch(e){}
+  renderList();
+}
+
+function resetList(){
+  try{localStorage.removeItem('lista-compras')}catch(e){}
+  renderList();
+}
+
+function updateCount(){
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem('lista-compras')||'{}')}catch(e){}
+  const done=Object.values(saved).filter(Boolean).length;
+  const el=document.getElementById('check-count');
+  if(el)el.textContent=done+' / '+items.length;
+}
+
+function nav(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  btn.classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='lista')renderList();
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  renderList();
+});
+</script>
+</body>
+</html>
